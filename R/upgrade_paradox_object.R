@@ -2230,10 +2230,12 @@
 }
 
 .upgrade_paradox_binding_shape = function(owner, names) {
+  # USE.NAMES = FALSE prevents data.frame() from stripping names via ALTREP
+  # wrappers, which the migration receipt validator rejects.
   data.frame(
     name = names,
-    active = vapply(names, bindingIsActive, logical(1L), env = owner),
-    locked = vapply(names, bindingIsLocked, logical(1L), env = owner),
+    active = vapply(names, bindingIsActive, logical(1L), env = owner, USE.NAMES = FALSE),
+    locked = vapply(names, bindingIsLocked, logical(1L), env = owner, USE.NAMES = FALSE),
     stringsAsFactors = FALSE
   )
 }

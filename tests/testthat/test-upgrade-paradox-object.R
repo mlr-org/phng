@@ -1899,6 +1899,24 @@ test_that("complete public receipts require a locked shell inventory", {
   )
 })
 
+test_that("public binding receipts accept subclasses with more than 64 bindings", {
+  skip_if_no_active_binding_inspection()
+  WideSet = R6::R6Class(
+    "UpgradeWideSet",
+    inherit = ParamSet,
+    active = setNames(
+      rep(list(function() stop("active binding executed")), 8L),
+      paste0("extra_", seq_len(8L))
+    )
+  )
+  current = WideSet$new(list(x = p_dbl()))
+
+  expect_gt(length(ls(current, all.names = TRUE)), 64L)
+  expect_silent(
+    paradox:::.upgrade_paradox_public_binding_snapshot(current, "current")
+  )
+})
+
 test_that("terminal transplant receipt also covers selected current shells", {
   skip_if_no_active_binding_inspection()
   legacy = transplantable_legacy_base_from_current(ps(x = p_dbl()))
